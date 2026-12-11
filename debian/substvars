@@ -1,8 +1,8 @@
-libfastcommon:Version=1.0.89
-libserverframe:Version=1.2.17
+libfastcommon:Version=1.0.90
+libserverframe:Version=1.2.18
 fastcfs-auth-config:Version=2.0.0
 fastcfs-vote-config:Version=3.4.0
-fastdir-client:Version=5.5.5
+fastdir-client:Version=5.5.6
 faststore-config:Version=1.0.0
-faststore-client:Version=5.5.5
+faststore-client:Version=5.5.6
 fastcfs-fuse-config:Version=1.0.0
