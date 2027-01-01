@@ -25,6 +25,37 @@ sudo sh -c 'echo "deb [signed-by=/usr/share/keyrings/fastos-archive-keyring.gpg]
 sudo apt update
 ```
 
+### 解决debian 13 的依赖问题 
+
+```
+# 1. 安装新版 libaio1t64 和打包工具 equivs
+sudo apt update
+sudo apt install -y libaio1t64 equivs
+
+# 2. 为兼容旧程序创建动态库软链接
+sudo ln -sf /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/x86_64-linux-gnu/libaio.so.1
+
+# 3. 生成并安装虚拟的 libaio1 包以满足 apt 依赖检查
+cat << 'EOF' > /tmp/libaio1-dummy
+Section: libs
+Priority: optional
+Standards-Version: 3.9.2
+Package: libaio1
+Version: 0.3.113-99
+Depends: libaio1t64
+Description: Dummy package to satisfy libaio1 dependency via libaio1t64
+EOF
+
+cd /tmp && equivs-build libaio1-dummy
+sudo dpkg -i /tmp/libaio1_0.3.113-99_all.deb
+
+# 4. 重新安装 fastdir-server
+sudo apt install -y fastdir-server
+
+```
+
+
+
 ### 2. fastDIR server安装
 
 在需要运行 fastDIR server的服务器上执行：
