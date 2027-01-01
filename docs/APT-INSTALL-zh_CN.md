@@ -29,6 +29,11 @@ sudo apt update
 
 ```
 # 1. 确保先在本地 Linux 目录（/tmp）下操作
+sudo apt update
+sudo apt install -y libaio1t64 equivs
+
+# 2. 创建动态库软链接，防止程序运行时找不到 libaio.so.1
+sudo ln -sf /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/x86_64-linux-gnu/libaio.so.1
 cd /tmp
 
 # 2. 重新编写配置（关键：加上 Multi-Arch: foreign）
@@ -44,9 +49,8 @@ Description: Dummy package to satisfy libaio1:amd64 dependency
 EOF
 
 # 3. 打包并安装
-equivs-build libaio1-dummy
+cd /tmp && equivs-build libaio1-dummy
 sudo dpkg -i /tmp/libaio1_0.3.113-99_all.deb
-
 
 ```
 
