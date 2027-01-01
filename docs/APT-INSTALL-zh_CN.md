@@ -28,29 +28,27 @@ sudo apt update
 ### 解决debian 13 的依赖问题 
 
 ```
-# 1. 确保先在本地 Linux 目录（/tmp）下操作
-sudo apt update
-sudo apt install -y libaio1t64 equivs
+# 1. 创建动态库软链接，防止程序运行时找不到库文件
+ln -sf /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/x86_64-linux-gnu/libaio.so.1
 
-# 2. 创建动态库软链接，防止程序运行时找不到 libaio.so.1
-sudo ln -sf /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/x86_64-linux-gnu/libaio.so.1
-cd /tmp
-
-# 2. 重新编写配置（关键：加上 Multi-Arch: foreign）
-cat << 'EOF' > /tmp/libaio1-dummy
-Section: libs
-Priority: optional
-Standards-Version: 3.9.2
+# 2. 用系统内置的 dpkg-deb 构建虚拟包
+mkdir -p /tmp/libaio1-pkg/DEBIAN
+cat << 'EOF' > /tmp/libaio1-pkg/DEBIAN/control
 Package: libaio1
 Version: 0.3.113-99
-Multi-Arch: foreign
+Section: libs
+Priority: optional
+Architecture: amd64
 Depends: libaio1t64
-Description: Dummy package to satisfy libaio1:amd64 dependency
+Maintainer: root <root@localhost>
+Description: Dummy package for libaio1
 EOF
 
-# 3. 打包并安装
-cd /tmp && equivs-build libaio1-dummy
-sudo dpkg -i /tmp/libaio1_0.3.113-99_all.deb
+dpkg-deb --build /tmp/libaio1-pkg /tmp/libaio1.deb
+dpkg -i /tmp/libaio1.deb
+
+# 3. 验证并安装 faststore-server（及 fastdir-server）
+dpkg -l | grep libaio1
 
 ```
 
