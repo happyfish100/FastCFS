@@ -28,26 +28,25 @@ sudo apt update
 ### 解决debian 13 的依赖问题 
 
 ```
-# 1. 安装新版 libaio1t64 和虚拟包制作工具 equivs
-sudo apt update
-sudo apt install -y libaio1t64 equivs
+# 1. 确保先在本地 Linux 目录（/tmp）下操作
+cd /tmp
 
-# 2. 创建动态库软链接，防止程序运行时找不到 libaio.so.1
-sudo ln -sf /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/x86_64-linux-gnu/libaio.so.1
-
-# 3. 制作并安装名为 libaio1 的虚拟包（欺骗 apt 依赖检查）
+# 2. 重新编写配置（关键：加上 Multi-Arch: foreign）
 cat << 'EOF' > /tmp/libaio1-dummy
 Section: libs
 Priority: optional
 Standards-Version: 3.9.2
 Package: libaio1
 Version: 0.3.113-99
+Multi-Arch: foreign
 Depends: libaio1t64
-Description: Dummy package to satisfy libaio1 dependency via libaio1t64
+Description: Dummy package to satisfy libaio1:amd64 dependency
 EOF
 
-cd /tmp && equivs-build libaio1-dummy
+# 3. 打包并安装
+equivs-build libaio1-dummy
 sudo dpkg -i /tmp/libaio1_0.3.113-99_all.deb
+
 
 ```
 
