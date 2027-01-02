@@ -25,6 +25,35 @@ sudo sh -c 'echo "deb [signed-by=/usr/share/keyrings/fastos-archive-keyring.gpg]
 sudo apt update
 ```
 
+### 解决debian 13 的依赖问题 
+
+```
+# 1. 创建动态库软链接，防止程序运行时找不到库文件
+ln -sf /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/x86_64-linux-gnu/libaio.so.1
+
+# 2. 用系统内置的 dpkg-deb 构建虚拟包
+mkdir -p /tmp/libaio1-pkg/DEBIAN
+cat << 'EOF' > /tmp/libaio1-pkg/DEBIAN/control
+Package: libaio1
+Version: 0.3.113-99
+Section: libs
+Priority: optional
+Architecture: amd64
+Depends: libaio1t64
+Maintainer: root <root@localhost>
+Description: Dummy package for libaio1
+EOF
+
+dpkg-deb --build /tmp/libaio1-pkg /tmp/libaio1.deb
+dpkg -i /tmp/libaio1.deb
+
+# 3. 验证并安装 faststore-server（及 fastdir-server）
+dpkg -l | grep libaio1
+
+```
+
+
+
 ### 2. fastDIR server安装
 
 在需要运行 fastDIR server的服务器上执行：
